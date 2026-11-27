@@ -11,11 +11,12 @@ from eventpass_common.health import create_health_blueprint
 from flask import Flask, Response, g, request
 
 from src.config import load_upstream_urls
+from src.cors import install_cors, load_allowed_origins
 from src.proxy import UpstreamProxy
 from src.routes import PUBLIC_ROUTES, PublicRoute
 
 SERVICE_NAME = "gateway"
-DEFAULT_PORT = 8080
+DEFAULT_PORT = 3000
 UPSTREAM_TIMEOUT = httpx.Timeout(connect=2.0, read=5.0, write=5.0, pool=2.0)
 
 
@@ -23,10 +24,12 @@ def create_app(
     settings: ServiceSettings | None = None,
     upstream_urls: Mapping[str, str] | None = None,
     transport: httpx.BaseTransport | None = None,
+    allowed_origins: frozenset[str] | None = None,
 ) -> Flask:
     resolved_settings = settings or load_service_settings(SERVICE_NAME, DEFAULT_PORT)
     urls = dict(upstream_urls) if upstream_urls is not None else load_upstream_urls()
     app = create_flask_app(resolved_settings)
+    install_cors(app, allowed_origins if allowed_origins is not None else load_allowed_origins())
     client = httpx.Client(timeout=UPSTREAM_TIMEOUT, transport=transport, follow_redirects=False)
     proxy = UpstreamProxy(urls, client)
     _register_public_routes(app, proxy)
