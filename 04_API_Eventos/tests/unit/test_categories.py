@@ -21,8 +21,56 @@ def test_admin_creates_category_as_active(service_env, make_token):
     response = client.post("/api/categorias", json={"nombre": "Música"}, headers=admin(make_token))
 
     assert response.status_code == 201
-    assert response.get_json() == {"id": 1, "nombre": "Música", "estado": "ACTIVO"}
+    assert response.get_json() == {
+        "id": 1,
+        "nombre": "Música",
+        "estado": "ACTIVO",
+        "theme_key": None,
+    }
     assert len(world.categories.rows) == 1
+
+
+def test_admin_creates_category_with_theme_key(service_env, make_token):
+    world = FakeWorld()
+    client = build_client(service_env, world)
+
+    response = client.post(
+        "/api/categorias",
+        json={"nombre": "Festivales", "theme_key": "sunset_horizon"},
+        headers=admin(make_token),
+    )
+
+    assert response.status_code == 201
+    assert response.get_json()["theme_key"] == "sunset_horizon"
+
+
+def test_unknown_theme_key_is_400_and_stores_nothing(service_env, make_token):
+    world = FakeWorld()
+    client = build_client(service_env, world)
+
+    response = client.post(
+        "/api/categorias",
+        json={"nombre": "Deporte", "theme_key": "neon_rosa"},
+        headers=admin(make_token),
+    )
+
+    assert response.status_code == 400
+    assert world.categories.rows == {}
+
+
+def test_patch_sets_and_clears_theme_key(service_env, make_token):
+    world = FakeWorld()
+    client = build_client(service_env, world)
+    client.post(
+        "/api/categorias",
+        json={"nombre": "Cultura", "theme_key": "electric_night"},
+        headers=admin(make_token),
+    )
+
+    cleared = client.patch("/api/categorias/1", json={"theme_key": None}, headers=admin(make_token))
+
+    assert cleared.status_code == 200
+    assert cleared.get_json()["theme_key"] is None
 
 
 def test_duplicate_name_is_409_and_stores_nothing_new(service_env, make_token):

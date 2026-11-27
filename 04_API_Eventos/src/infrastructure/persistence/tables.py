@@ -34,6 +34,7 @@ categorias = Table(
     _identity_pk(),
     Column("nombre", String(80), nullable=False),
     Column("estado", String(20), nullable=False),
+    Column("theme_key", String(40), nullable=True),
 )
 
 eventos = Table(
@@ -47,6 +48,8 @@ eventos = Table(
     Column("fecha", DateTime(timezone=True), nullable=False),
     Column("imagen_url", String(500), nullable=True),
     Column("estado", String(20), nullable=False),
+    Column("latitud", Numeric(9, 6), nullable=True),
+    Column("longitud", Numeric(9, 6), nullable=True),
 )
 
 tipos_entrada = Table(

@@ -20,9 +20,9 @@ class CategoryRepository(Protocol):
 
     def name_taken(self, nombre: str, excluding_id: int | None) -> bool: ...
 
-    def insert(self, nombre: str, estado: str) -> Category: ...
+    def insert(self, nombre: str, estado: str, theme_key: str | None) -> Category: ...
 
-    def update(self, category_id: int, values: dict[str, str]) -> Category | None: ...
+    def update(self, category_id: int, values: dict[str, str | None]) -> Category | None: ...
 
 
 class CategoryHandler:
@@ -38,12 +38,12 @@ class CategoryHandler:
             raise NotFoundError("Categoría inexistente")
         return category
 
-    def create(self, nombre: str) -> Category:
+    def create(self, nombre: str, theme_key: str | None) -> Category:
         if self._repository.name_taken(nombre, None):
             raise ConflictError(DUPLICATE_NAME_MESSAGE)
-        return self._repository.insert(nombre, ACTIVO)
+        return self._repository.insert(nombre, ACTIVO, theme_key)
 
-    def update(self, category_id: int, changes: dict[str, str]) -> Category:
+    def update(self, category_id: int, changes: dict[str, str | None]) -> Category:
         self.get(category_id)
         if "nombre" in changes and self._repository.name_taken(changes["nombre"], category_id):
             raise ConflictError(DUPLICATE_NAME_MESSAGE)

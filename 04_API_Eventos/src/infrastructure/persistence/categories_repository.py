@@ -15,7 +15,7 @@ NAME_TAKEN_MESSAGE = "Ya existe una categoría con ese nombre"
 
 
 def _to_category(row) -> Category:
-    return Category(id=row.id, nombre=row.nombre, estado=row.estado)
+    return Category(id=row.id, nombre=row.nombre, estado=row.estado, theme_key=row.theme_key)
 
 
 class PostgresCategoryRepository:
@@ -40,8 +40,12 @@ class PostgresCategoryRepository:
         with self._database.connect() as connection:
             return connection.execute(query.limit(1)).first() is not None
 
-    def insert(self, nombre: str, estado: str) -> Category:
-        statement = insert(categorias).values(nombre=nombre, estado=estado).returning(categorias)
+    def insert(self, nombre: str, estado: str, theme_key: str | None) -> Category:
+        statement = (
+            insert(categorias)
+            .values(nombre=nombre, estado=estado, theme_key=theme_key)
+            .returning(categorias)
+        )
         try:
             with self._database.transaction() as connection:
                 row = connection.execute(statement).one()
@@ -51,7 +55,7 @@ class PostgresCategoryRepository:
             raise
         return _to_category(row)
 
-    def update(self, category_id: int, values: dict[str, str]) -> Category | None:
+    def update(self, category_id: int, values: dict[str, str | None]) -> Category | None:
         statement = (
             update(categorias)
             .where(categorias.c.id == category_id)

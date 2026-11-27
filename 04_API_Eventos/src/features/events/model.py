@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass
+from decimal import Decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +17,8 @@ class Event:
     fecha: dt.datetime
     imagen_url: str | None
     estado: str
+    latitud: Decimal | None = None
+    longitud: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)

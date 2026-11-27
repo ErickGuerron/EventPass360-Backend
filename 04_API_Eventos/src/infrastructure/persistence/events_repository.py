@@ -36,6 +36,8 @@ def _to_event(row) -> Event:
         fecha=row.fecha,
         imagen_url=row.imagen_url,
         estado=row.estado,
+        latitud=row.latitud,
+        longitud=row.longitud,
     )
 
 

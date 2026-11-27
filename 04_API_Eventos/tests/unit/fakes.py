@@ -40,10 +40,10 @@ class FakeCategories:
     def name_taken(self, nombre: str, excluding_id: int | None) -> bool:
         return any(c.nombre == nombre and c.id != excluding_id for c in self.rows.values())
 
-    def insert(self, nombre: str, estado: str) -> Category:
+    def insert(self, nombre: str, estado: str, theme_key: str | None = None) -> Category:
         if self.name_taken(nombre, None):
             raise ConflictError("Ya existe una categoría con ese nombre")
-        created = Category(id=self.next_id, nombre=nombre, estado=estado)
+        created = Category(id=self.next_id, nombre=nombre, estado=estado, theme_key=theme_key)
         self.rows[created.id] = created
         self.next_id += 1
         return created

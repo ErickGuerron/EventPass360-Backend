@@ -31,8 +31,8 @@ def create_categories_blueprint(
     @blueprint.post("/api/categorias")
     def create_category():
         authenticator.require_admin(request.headers.get(AUTHORIZATION_HEADER))
-        nombre = parse_create(read_json_object())
-        return jsonify(category_json(handler.create(nombre))), 201
+        values = parse_create(read_json_object())
+        return jsonify(category_json(handler.create(**values))), 201
 
     @blueprint.patch("/api/categorias/<int:category_id>")
     def update_category(category_id: int):

@@ -10,3 +10,4 @@ class Category:
     id: int
     nombre: str
     estado: str
+    theme_key: str | None = None
