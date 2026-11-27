@@ -29,7 +29,9 @@ def database_url() -> str:
 
 @pytest.fixture
 def engine(database_url: str) -> Iterator[Engine]:
-    created = create_engine(database_url, pool_size=2, max_overflow=0, pool_pre_ping=True)
+    # Siembra y limpieza con el rol propietario (TEST_ADMIN_DATABASE_URL); sin ella, el de servicio.
+    admin_url = os.environ.get("TEST_ADMIN_DATABASE_URL", "").strip() or database_url
+    created = create_engine(admin_url, pool_size=2, max_overflow=0, pool_pre_ping=True)
     yield created
     created.dispose()
 

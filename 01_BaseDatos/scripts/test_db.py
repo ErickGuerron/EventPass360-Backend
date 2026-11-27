@@ -237,7 +237,10 @@ def env_line(service: str) -> None:
     if not password:
         raise SystemExit("Sin clave para ese rol. Ejecute 'prepare' primero.")
     url = _service_url(SERVICE_ROLES[service], password)
+    admin_password = env[f"PASSWORD_{SERVICE_ROLES['migrator'].upper()}"]
+    admin_url = _service_url(SERVICE_ROLES["migrator"], admin_password)
     print(f'$env:TEST_DATABASE_URL = "{url}"')
+    print(f'$env:TEST_ADMIN_DATABASE_URL = "{admin_url}"')
 
 
 def down() -> None:

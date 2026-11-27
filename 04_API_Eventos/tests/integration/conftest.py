@@ -22,12 +22,12 @@ from src.infrastructure.persistence.tables import (
     tipos_entrada,
 )
 
-from tests.integration.support import TEST_DATABASE_URL
+from tests.integration.support import TEST_ADMIN_DATABASE_URL
 
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
-    database_engine = create_engine(TEST_DATABASE_URL, pool_size=5, max_overflow=5)
+    database_engine = create_engine(TEST_ADMIN_DATABASE_URL, pool_size=5, max_overflow=5)
     schema_tables = set(inspect(database_engine).get_table_names(schema="eventpass"))
     if not {"categorias", "eventos", "tipos_entrada", "stock_operaciones"} <= schema_tables:
         database_engine.dispose()

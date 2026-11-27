@@ -12,6 +12,8 @@ from sqlalchemy.engine import Engine
 from src.infrastructure.persistence.tables import stock_operaciones, tipos_entrada
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "").strip()
+# Siembra y limpieza con el rol propietario; la app bajo prueba usa TEST_DATABASE_URL (su rol).
+TEST_ADMIN_DATABASE_URL = os.environ.get("TEST_ADMIN_DATABASE_URL", "").strip() or TEST_DATABASE_URL
 requires_database = pytest.mark.skipif(
     not TEST_DATABASE_URL,
     reason="TEST_DATABASE_URL no configurada: pruebas de integración omitidas",
