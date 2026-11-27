@@ -1,0 +1,1 @@
+"""Slice: consultar promociones (ADMIN)."""

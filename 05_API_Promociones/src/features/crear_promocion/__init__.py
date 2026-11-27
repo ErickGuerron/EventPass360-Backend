@@ -1,0 +1,1 @@
+"""Slice: crear promoción (ADMIN)."""
