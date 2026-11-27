@@ -1,3 +1,4 @@
 # Dependencias de runtime del servicio Facturación. Instalar desde esta carpeta.
 -c ../constraints.txt
 -e ../shared_backend
+reportlab==5.1.2
