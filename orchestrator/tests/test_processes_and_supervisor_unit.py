@@ -34,6 +34,10 @@ def _sleeper() -> subprocess.Popen[bytes]:
     )
 
 
+@pytest.mark.skipif(
+    not processes.uses_venv_launcher(),
+    reason="Solo aplica con lanzador de venv (Windows); sin venv el PID es el propio proceso",
+)
 def test_resolve_worker_returns_the_real_interpreter_under_a_launcher() -> None:
     """El venv de Windows lanza un intérprete hijo: el PID real es ese hijo, no el lanzador."""
     parent_code = (
