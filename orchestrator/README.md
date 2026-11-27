@@ -1,6 +1,6 @@
 # Orquestador local (`python manage.py`)
 
-Administra solo los seis procesos que él arranca: gateway (8080) y las APIs de Compras (5000),
+Administra solo los seis procesos que él arranca: gateway (3000) y las APIs de Compras (5000),
 Usuarios (5001), Eventos (5002), Promociones (5003) y Facturación (5004). Requisito: §21 de la
 especificación (ADR-005). Sin Flask ni dependencias nuevas: stdlib, y pytest para las pruebas.
 
@@ -39,7 +39,7 @@ Reglas de reparto (verificadas contra el código de cada servicio):
 - `JWT_PRIVATE_KEY` solo recibe Usuarios.
 - `JWT_PUBLIC_KEY`, `JWT_ISSUER`, `JWT_AUDIENCE` van a las APIs (no al gateway).
 - `INTERNAL_SERVICE_TOKEN` va a Compras, Eventos, Promociones y Facturación.
-- `EVENTOS_URL` y `PROMOCIONES_URL` van a Compras.
+- `EVENTOS_BASE_URL` y `PROMOCIONES_BASE_URL` van a Compras (las mismas claves que usa el gateway).
 - `<SERVICIO>_BASE_URL` (cinco) van al gateway.
 - `<SERVICIO>_HOST` y `<SERVICIO>_PORT` van a su proceso. `LOG_LEVEL` va a todos.
 
@@ -63,7 +63,7 @@ PROMOCIONES_PORT=5003
 FACTURACION_HOST=127.0.0.1
 FACTURACION_PORT=5004
 GATEWAY_HOST=127.0.0.1
-GATEWAY_PORT=8080
+GATEWAY_PORT=3000
 
 USUARIOS_DATABASE_URL=<DSN postgresql+psycopg:// del rol de Usuarios>
 EVENTOS_DATABASE_URL=<DSN postgresql+psycopg:// del rol de Eventos>
@@ -76,8 +76,6 @@ JWT_ISSUER=<emisor acordado>
 JWT_AUDIENCE=<audiencia acordada>
 INTERNAL_SERVICE_TOKEN=<token interno compartido, mínimo 16 caracteres>
 
-EVENTOS_URL=http://127.0.0.1:5002
-PROMOCIONES_URL=http://127.0.0.1:5003
 COMPRAS_BASE_URL=http://127.0.0.1:5000
 USUARIOS_BASE_URL=http://127.0.0.1:5001
 EVENTOS_BASE_URL=http://127.0.0.1:5002

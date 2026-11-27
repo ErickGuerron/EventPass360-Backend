@@ -32,15 +32,13 @@ ROOT_ENV = {
     "FACTURACION_PORT": "5004",
     "FACTURACION_DATABASE_URL": "postgresql+psycopg://facturacion-rol",
     "GATEWAY_HOST": "127.0.0.1",
-    "GATEWAY_PORT": "8080",
+    "GATEWAY_PORT": "3000",
     "DATABASE_URL": "postgresql+psycopg://sin-prefijo",
     "JWT_PUBLIC_KEY": "clave-publica-de-prueba",
     "JWT_PRIVATE_KEY": "PRIVATE-KEY-SENTINEL",
     "JWT_ISSUER": "emisor-prueba",
     "JWT_AUDIENCE": "audiencia-prueba",
     "INTERNAL_SERVICE_TOKEN": "token-interno-sentinel-0123456789",
-    "EVENTOS_URL": "http://127.0.0.1:5002",
-    "PROMOCIONES_URL": "http://127.0.0.1:5003",
     "COMPRAS_BASE_URL": "http://127.0.0.1:5000",
     "USUARIOS_BASE_URL": "http://127.0.0.1:5001",
     "EVENTOS_BASE_URL": "http://127.0.0.1:5002",
@@ -128,9 +126,11 @@ def test_internal_token_goes_only_to_services_that_check_or_send_it() -> None:
 
 def test_compras_receives_upstream_urls_and_gateway_receives_base_urls() -> None:
     compras = _child("compras")
-    assert compras["EVENTOS_URL"] == "http://127.0.0.1:5002"
-    assert compras["PROMOCIONES_URL"] == "http://127.0.0.1:5003"
-    assert "EVENTOS_BASE_URL" not in compras
+    assert compras["EVENTOS_BASE_URL"] == "http://127.0.0.1:5002"
+    assert compras["PROMOCIONES_BASE_URL"] == "http://127.0.0.1:5003"
+    assert "USUARIOS_BASE_URL" not in compras
+    assert "FACTURACION_BASE_URL" not in compras
+    assert "COMPRAS_BASE_URL" not in compras
 
     gateway = _child("gateway")
     for key in (

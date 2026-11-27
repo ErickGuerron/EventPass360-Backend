@@ -227,8 +227,8 @@ def main() -> int:
             {
                 **shared,
                 "COMPRAS_PORT": "5000",
-                "EVENTOS_URL": eventos_url,
-                "PROMOCIONES_URL": promociones_url,
+                "EVENTOS_BASE_URL": eventos_url,
+                "PROMOCIONES_BASE_URL": promociones_url,
             },
         ),
     ]

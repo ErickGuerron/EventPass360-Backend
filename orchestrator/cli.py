@@ -100,12 +100,32 @@ def _execute(args: argparse.Namespace, paths: Paths, out: TextIO) -> int:
 
 
 def _cmd_up(paths: Paths, spec: str, out: TextIO) -> int:
+    _warn_without_root_env(paths, out)
     client, created = _ensure_supervisor(paths, spec)
     if not created:
         print("supervisor ya en ejecución; no se duplica nada", file=out)
         return _cmd_status(paths, spec, out)
     _, body = client.request("POST", "/v1/up", timeout=UP_TIMEOUT)
-    return _print_results(body["results"], out)
+    root_env = load_root_env(paths.env_file)
+    urls = _service_urls(load_services(spec, paths.root), root_env)
+    return _print_results(body["results"], out, urls=urls)
+
+
+def _warn_without_root_env(paths: Paths, out: TextIO) -> None:
+    """El orquestador solo lee backend/.env: sin él, los .env de cada servicio se ignoran."""
+    if not paths.env_file.exists():
+        print(
+            f"aviso: no existe {paths.env_file}. El orquestador no lee gateway/.env ni los "
+            ".env de cada servicio; se usan los valores por defecto (gateway en 3000).",
+            file=out,
+        )
+
+
+def _service_urls(services: Sequence[ServiceDef], root_env: dict[str, str]) -> dict[str, str]:
+    return {
+        service.name: f"http://{service.host(root_env)}:{service.port(root_env)}"
+        for service in services
+    }
 
 
 def _cmd_down(paths: Paths, spec: str, out: TextIO) -> int:
@@ -137,8 +157,9 @@ def _cmd_status(paths: Paths, spec: str, out: TextIO) -> int:
     else:
         print("supervisor: detenido", file=out)
         items = _local_supervisor(paths, spec).snapshot()
+    urls = _service_urls(load_services(spec, paths.root), load_root_env(paths.env_file))
     for item in items:
-        print(_format_status(item), file=out)
+        print(_format_status(item, urls=urls), file=out)
     return EXIT_OK
 
 
@@ -301,10 +322,15 @@ def _outcome_dict(outcome: Any) -> dict[str, Any]:
     }
 
 
-def _print_results(results: list[dict[str, Any]], out: TextIO) -> int:
+def _print_results(
+    results: list[dict[str, Any]], out: TextIO, *, urls: dict[str, str] | None = None
+) -> int:
     failed = False
     for item in results:
         line = f"{item['service']}: {item['result']}"
+        url = (urls or {}).get(item["service"])
+        if item["ok"] and item["result"] == "listo" and url is not None:
+            line += f" — {url}"
         if not item["ok"]:
             failed = True
             line += f" — {item['detail']}"
@@ -312,12 +338,15 @@ def _print_results(results: list[dict[str, Any]], out: TextIO) -> int:
     return EXIT_FAILED if failed else EXIT_OK
 
 
-def _format_status(item: dict[str, Any]) -> str:
+def _format_status(item: dict[str, Any], *, urls: dict[str, str] | None = None) -> str:
     pid = item.get("pid")
     line = (
         f"{item['service']:<13}{item['estado']:<11} "
         f"pid={pid if pid is not None else '-'} puerto={item['puerto']}"
     )
+    url = (urls or {}).get(item["service"])
+    if item["estado"] == "listo" and url is not None:
+        line += f"  {url}"
     if item.get("detalle"):
         line += f"  {item['detalle']}"
     return line

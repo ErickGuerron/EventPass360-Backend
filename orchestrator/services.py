@@ -20,7 +20,7 @@ START_ORDER: tuple[str, ...] = (
     "gateway",
 )
 DEFAULT_PORTS: dict[str, int] = {
-    "gateway": 8080,
+    "gateway": 3000,
     "compras": 5000,
     "usuarios": 5001,
     "eventos": 5002,
@@ -115,7 +115,12 @@ def default_services(root: Path | None = None) -> tuple[ServiceDef, ...]:
             "compras",
             "02_API_Compras",
             DEFAULT_PORTS["compras"],
-            forward=(*JWT_KEYS, "INTERNAL_SERVICE_TOKEN", "EVENTOS_URL", "PROMOCIONES_URL"),
+            forward=(
+                *JWT_KEYS,
+                "INTERNAL_SERVICE_TOKEN",
+                "EVENTOS_BASE_URL",
+                "PROMOCIONES_BASE_URL",
+            ),
         ),
         _api(
             "gateway",

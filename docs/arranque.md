@@ -17,7 +17,7 @@ Solo `01_BaseDatos/migrations` carga `01_BaseDatos/.env`, y únicamente para las
 
 | Proceso | Carpeta | Puerto | Variable de puerto | Necesita base de datos |
 |---|---|---:|---|---|
-| Gateway | `gateway/` | 8080 | `GATEWAY_PORT` | No |
+| Gateway | `gateway/` | 3000 | `GATEWAY_PORT` | No |
 | Compras | `02_API_Compras/` | 5000 | `COMPRAS_PORT` | No (P0) |
 | Usuarios | `03_API_Usuarios/` | 5001 | `USUARIOS_PORT` | Sí |
 | Eventos | `04_API_Eventos/` | 5002 | `EVENTOS_PORT` | Sí |
@@ -34,7 +34,7 @@ Ver los `.env.example` de cada carpeta para la lista completa. Las mínimas:
 - **Todos los APIs:** `JWT_PUBLIC_KEY`, `JWT_ISSUER`, `JWT_AUDIENCE`, y `<SERVICIO>_PORT` si no usas el puerto por defecto.
 - **Usuarios:** además `DATABASE_URL` (rol `eventpass_usuarios`) y `JWT_PRIVATE_KEY`. Sin la clave privada no arranca.
 - **Eventos, Promociones y Facturación:** además `DATABASE_URL` con su rol de servicio, y `INTERNAL_SERVICE_TOKEN` (mínimo 16 caracteres; provisional).
-- **Compras:** `EVENTOS_URL`, `PROMOCIONES_URL` e `INTERNAL_SERVICE_TOKEN`, igual que en Promociones.
+- **Compras:** `EVENTOS_BASE_URL`, `PROMOCIONES_BASE_URL` e `INTERNAL_SERVICE_TOKEN`, igual que en Promociones.
 - **Gateway:** `COMPRAS_BASE_URL`, `USUARIOS_BASE_URL`, `EVENTOS_BASE_URL`, `PROMOCIONES_BASE_URL`, `FACTURACION_BASE_URL`. Si no las defines, usa `http://127.0.0.1:<puerto>`.
 
 Las claves JWT van en una sola línea con `\n` literales (ver `docs/pruebas-integracion.md` y los
@@ -46,7 +46,7 @@ Para cargar un `.env` en la sesión actual de PowerShell, antes de `python app.p
 
 ```powershell
 function Import-DotEnv([string]$Path) {
-    foreach ($linea in Get-Content $Path) {
+    foreach ($linea in  $Path) {
         $linea = $linea.Trim()
         if ($linea -eq "" -or $linea.StartsWith("#") -or -not $linea.Contains("=")) { continue }
         $clave, $valor = $linea -split "=", 2
@@ -89,7 +89,7 @@ Repite en cada terminal con su carpeta y su `.env`.
 ```powershell
 Invoke-RestMethod http://127.0.0.1:5002/health/live    # proceso vivo
 Invoke-RestMethod http://127.0.0.1:5002/health/ready   # dependencias propias listas
-Invoke-RestMethod http://127.0.0.1:8080/health/live    # gateway
+Invoke-RestMethod http://127.0.0.1:3000/health/live    # gateway
 ```
 
 `/health/ready` responde 503 cuando una dependencia propia no está lista (por ejemplo, la base de
