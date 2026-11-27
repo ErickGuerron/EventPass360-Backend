@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from eventpass_common.config import load_service_settings
 from src.bootstrap import create_app
 from src.infrastructure.security.token_issuer import Es256TokenIssuer
-from src.ports import EmailAlreadyRegisteredError, StoredCredentials
+from src.ports import CustomerProfile, EmailAlreadyRegisteredError, StoredCredentials
 
 ISSUER = "eventpass360-usuarios"
 AUDIENCE = "eventpass360-api"
@@ -46,6 +46,7 @@ class _FakeUser:
     password_hash: str
     estado: str
     rol_nombre: str
+    nombre: str = ""
 
 
 class FakeUserRepository:
@@ -63,7 +64,7 @@ class FakeUserRepository:
             raise EmailAlreadyRegisteredError(correo)
         rol_nombre = next(name for name, value in self.roles.items() if value == rol_id)
         user_id = len(self.users) + 1
-        self.users.append(_FakeUser(user_id, correo, password_hash, "ACTIVO", rol_nombre))
+        self.users.append(_FakeUser(user_id, correo, password_hash, "ACTIVO", rol_nombre, nombre))
         return user_id
 
     def find_credentials_by_email(self, correo: str) -> StoredCredentials | None:
@@ -75,6 +76,12 @@ class FakeUserRepository:
                     estado=user.estado,
                     rol_nombre=user.rol_nombre,
                 )
+        return None
+
+    def find_customer(self, user_id: int) -> CustomerProfile | None:
+        for user in self.users:
+            if user.user_id == user_id:
+                return CustomerProfile(user_id=user.user_id, nombre=user.nombre, correo=user.correo)
         return None
 
     def set_estado(self, correo: str, estado: str) -> None:

@@ -24,6 +24,15 @@ class StoredCredentials:
 
 
 @dataclass(frozen=True, slots=True)
+class CustomerProfile:
+    """Datos de contacto que Facturación necesita; no incluye credenciales."""
+
+    user_id: int
+    nombre: str
+    correo: str
+
+
+@dataclass(frozen=True, slots=True)
 class IssuedToken:
     access_token: str
     expires_in: int
@@ -36,6 +45,8 @@ class UserRepository(Protocol):
         """Inserta un usuario ACTIVO. Lanza EmailAlreadyRegisteredError si el correo existe."""
 
     def find_credentials_by_email(self, correo: str) -> StoredCredentials | None: ...
+
+    def find_customer(self, user_id: int) -> CustomerProfile | None: ...
 
 
 class PasswordHasher(Protocol):

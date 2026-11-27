@@ -9,8 +9,11 @@ from eventpass_common.config import ConfigurationError, ServiceSettings, load_se
 from eventpass_common.db import create_database_engine, database_readiness
 from eventpass_common.flask_app import create_flask_app
 from eventpass_common.health import create_health_blueprint
+from eventpass_common.internal_auth import InternalServiceGuard
 from flask import Flask
 
+from src.features.customer_lookup.handler import CustomerLookupHandler
+from src.features.customer_lookup.route import create_customer_lookup_blueprint
 from src.features.login.handler import LoginHandler
 from src.features.login.route import create_login_blueprint
 from src.features.registro.handler import RegisterClientHandler
@@ -33,6 +36,7 @@ def create_app(
     *,
     user_repository: UserRepository | None = None,
     token_issuer: TokenIssuer | None = None,
+    internal_service_token: str | None = None,
 ) -> Flask:
     """Compone la aplicación. Sin repositorio o emisor explícitos usa los de la configuración.
 
@@ -49,7 +53,17 @@ def create_app(
     )
     app.register_blueprint(create_registro_blueprint(RegisterClientHandler(repository, hasher)))
     app.register_blueprint(create_login_blueprint(LoginHandler(repository, hasher, issuer)))
+    guard = InternalServiceGuard(_internal_token(internal_service_token))
+    app.register_blueprint(
+        create_customer_lookup_blueprint(CustomerLookupHandler(repository), guard)
+    )
     return app
+
+
+def _internal_token(explicit: str | None) -> str | None:
+    if explicit is not None:
+        return explicit.strip() or None
+    return (os.environ.get("INTERNAL_SERVICE_TOKEN") or "").strip() or None
 
 
 def create_production_app(env: Mapping[str, str] | None = None) -> Flask:

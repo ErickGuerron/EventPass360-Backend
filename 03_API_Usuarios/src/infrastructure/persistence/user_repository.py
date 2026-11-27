@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from src.infrastructure.persistence.tables import roles, usuarios
 from src.ports import (
     STATUS_ACTIVE,
+    CustomerProfile,
     EmailAlreadyRegisteredError,
     StoredCredentials,
 )
@@ -77,6 +78,21 @@ class SqlAlchemyUserRepository:
             return None
         return _to_credentials(row)
 
+    def find_customer(self, user_id: int) -> CustomerProfile | None:
+        statement = select(usuarios.c.id, usuarios.c.nombre, usuarios.c.correo).where(
+            usuarios.c.id == user_id
+        )
+        try:
+            with self._engine.connect() as connection:
+                row = connection.execute(statement).mappings().one_or_none()
+        except SQLAlchemyError as exc:
+            raise _database_unavailable("find_customer") from exc
+        if row is None:
+            return None
+        return CustomerProfile(
+            user_id=int(row["id"]), nombre=str(row["nombre"]), correo=str(row["correo"])
+        )
+
 
 class UnavailableUserRepository:
     """Repositorio sustituto cuando no hay DATABASE_URL: responde 503 controlado."""
@@ -88,6 +104,9 @@ class UnavailableUserRepository:
         raise DependencyUnavailableError("Base de datos no configurada")
 
     def find_credentials_by_email(self, correo: str) -> StoredCredentials | None:
+        raise DependencyUnavailableError("Base de datos no configurada")
+
+    def find_customer(self, user_id: int) -> CustomerProfile | None:
         raise DependencyUnavailableError("Base de datos no configurada")
 
 
