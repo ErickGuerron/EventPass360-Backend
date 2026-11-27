@@ -17,11 +17,12 @@ def test_live_reports_process_alive():
     assert response.get_json() == {"status": "ok", "service": SERVICE_NAME}
 
 
-def test_ready_fails_closed_without_database_configured():
+def test_ready_has_no_database_dependency_in_p0():
+    # Compras P0 no persiste nada: no declara chequeos de BD, así que ready = proceso listo.
     response = build_client().get("/health/ready")
 
-    assert response.status_code == 503
-    assert response.get_json()["checks"] == {"database": False}
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ready", "service": SERVICE_NAME, "checks": {}}
 
 
 def test_valid_request_id_is_echoed():

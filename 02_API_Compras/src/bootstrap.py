@@ -11,7 +11,6 @@ import os
 import httpx
 from eventpass_common.auth import JwtVerifier, Principal
 from eventpass_common.config import ServiceSettings, load_service_settings
-from eventpass_common.db import database_readiness
 from eventpass_common.errors import UnauthorizedError
 from eventpass_common.flask_app import create_flask_app
 from eventpass_common.health import create_health_blueprint
@@ -39,7 +38,7 @@ def create_app(
 ) -> Flask:
     resolved = settings or load_service_settings(SERVICE_NAME, DEFAULT_PORT)
     app = create_flask_app(resolved)
-    health = create_health_blueprint(SERVICE_NAME, {"database": database_readiness(resolved)})
+    health = create_health_blueprint(SERVICE_NAME)
     app.register_blueprint(health)
 
     resolved_upstreams = upstreams or load_upstream_settings(os.environ)
