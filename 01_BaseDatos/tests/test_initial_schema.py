@@ -35,7 +35,7 @@ def _upgrade_sql(config: Config) -> str:
 def test_historial_tiene_un_unico_head(alembic_config: Config) -> None:
     heads = ScriptDirectory.from_config(alembic_config).get_heads()
 
-    assert heads == ["0002_fix_promociones_exclusion"]
+    assert heads == ["0004_evento_coordenadas"]
 
 
 def test_correccion_0002_reemplaza_la_exclusion_de_promociones(alembic_config: Config) -> None:
