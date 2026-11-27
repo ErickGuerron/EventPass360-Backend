@@ -11,6 +11,9 @@ GRANT SELECT, INSERT, UPDATE ON eventpass.categorias, eventpass.eventos,
     eventpass.tipos_entrada, eventpass.stock_operaciones TO eventpass_eventos;
 GRANT USAGE ON SEQUENCE eventpass.categorias_id_seq, eventpass.eventos_id_seq,
     eventpass.tipos_entrada_id_seq, eventpass.stock_operaciones_id_seq TO eventpass_eventos;
+-- Borrado de tipos de entrada: RN-09 se cumple con la FK detalle_compra -> tipos_entrada
+-- (ON DELETE RESTRICT), que impide borrar tipos ya vendidos.
+GRANT DELETE ON eventpass.tipos_entrada TO eventpass_eventos;
 
 -- Promociones: reglas dinámicas.
 GRANT SELECT, INSERT, UPDATE ON eventpass.promociones TO eventpass_promociones;
