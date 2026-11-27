@@ -1,3 +1,5 @@
 # Dependencias de runtime del servicio Usuarios. Instalar desde esta carpeta.
 -c ../constraints.txt
 -e ../shared_backend
+argon2-cffi
+cryptography
