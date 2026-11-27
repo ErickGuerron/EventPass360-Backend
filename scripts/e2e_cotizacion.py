@@ -109,6 +109,9 @@ def _call(method: str, url: str, token: str | None = None, body: Any = None) -> 
             return response.status, _decode(raw)
     except urllib.error.HTTPError as error:
         return error.code, _decode(error.read())
+    except (urllib.error.URLError, OSError) as error:
+        # Sin respuesta (proceso aún arrancando o caído): no es un código HTTP.
+        return 0, str(error)
 
 
 def _decode(raw: bytes) -> Any:
@@ -121,7 +124,8 @@ def _decode(raw: bytes) -> Any:
 
 
 def _start(service: Service, log_dir: Path) -> None:
-    env = {**os.environ, **service.env}
+    # PYTHONUNBUFFERED: que el log tenga el error aunque el proceso muera de golpe.
+    env = {**os.environ, **service.env, "PYTHONUNBUFFERED": "1"}
     log = open(log_dir / f"{service.name}.log", "wb")
     service.process = subprocess.Popen(
         [sys.executable, "app.py"],
@@ -135,12 +139,23 @@ def _start(service: Service, log_dir: Path) -> None:
 def _wait_ready(service: Service) -> None:
     deadline = time.monotonic() + READY_TIMEOUT_S
     url = f"http://{HOST}:{service.port}/health/ready"
+    last = None
     while time.monotonic() < deadline:
-        status, _ = _call("GET", url)
+        if service.process and service.process.poll() is not None:
+            raise SystemExit(f"{service.name} terminó con código {service.process.returncode}")
+        status, last = _call("GET", url)
         if status == 200:
             return
         time.sleep(0.5)
-    raise SystemExit(f"{service.name} no quedó listo en {READY_TIMEOUT_S}s")
+    raise SystemExit(f"{service.name} no quedó listo en {READY_TIMEOUT_S}s (último: {last})")
+
+
+def _dump_logs(log_dir: Path, lines: int = 60) -> None:
+    """Muestra las últimas líneas de cada proceso: imprescindible para diagnosticar en CI."""
+    for log in sorted(log_dir.glob("*.log")):
+        print(f"--- últimas {lines} líneas de {log.name} ---")
+        content = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        print("\n".join(content[-lines:]))
 
 
 def _stop(service: Service) -> None:
@@ -246,10 +261,15 @@ def main() -> int:
             status in (502, 503, 504),
             f"HTTP {status} {body.get('code') if isinstance(body, dict) else body}",
         )
+    except BaseException:
+        _dump_logs(log_dir)
+        raise
     finally:
         for service in services:
             _stop(service)
     _summary(checks, log_dir)
+    if checks.failed:
+        _dump_logs(log_dir)
     return 1 if checks.failed else 0
 
 

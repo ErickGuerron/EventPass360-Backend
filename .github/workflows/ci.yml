@@ -105,6 +105,13 @@ jobs:
         run: |
           eval "$(python 01_BaseDatos/scripts/test_db.py env promociones --format sh)"
           python scripts/e2e_cotizacion.py
+      - name: Subir logs del E2E si fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: /tmp/ep360-e2e-*/*.log
+          if-no-files-found: warn
       - name: Limpiar credenciales locales
         if: always()
         run: rm -f 01_BaseDatos/.env.test
