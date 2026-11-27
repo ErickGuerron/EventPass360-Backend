@@ -59,7 +59,7 @@ def load_service_settings(
         log_level=log_level,
         database_url=database_url,
         database_pool_size=pool_size,
-        jwt_public_key=_read_optional(source, "JWT_PUBLIC_KEY"),
+        jwt_public_key=_read_pem(source, "JWT_PUBLIC_KEY"),
         jwt_issuer=_read_optional(source, "JWT_ISSUER"),
         jwt_audience=_read_optional(source, "JWT_AUDIENCE"),
     )
@@ -68,6 +68,14 @@ def load_service_settings(
 def _read_optional(source: Mapping[str, str], key: str) -> str | None:
     value = source.get(key, "").strip()
     return value or None
+
+
+def _read_pem(source: Mapping[str, str], key: str) -> str | None:
+    """Lee una clave PEM de una sola línea, donde los saltos aparecen como ``\\n`` literal."""
+    value = _read_optional(source, key)
+    if value is None:
+        return None
+    return value.replace("\\n", "\n")
 
 
 def _read_text(source: Mapping[str, str], key: str, default: str) -> str:

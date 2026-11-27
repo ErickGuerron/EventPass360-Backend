@@ -8,14 +8,14 @@ from tests.conftest import AUDIENCE, ISSUER, make_claims
 
 
 @pytest.fixture
-def verifier(rsa_keys):
-    _, public_pem = rsa_keys
+def verifier(ec_keys):
+    _, public_pem = ec_keys
     return JwtVerifier(public_pem, issuer=ISSUER, audience=AUDIENCE)
 
 
-def test_valid_token_yields_principal(rsa_keys, verifier):
-    private_pem, _ = rsa_keys
-    token = jwt.encode(make_claims(), private_pem, algorithm="RS256")
+def test_valid_token_yields_principal(ec_keys, verifier):
+    private_pem, _ = ec_keys
+    token = jwt.encode(make_claims(), private_pem, algorithm="ES256")
 
     principal = verifier.verify(token)
 
@@ -23,20 +23,20 @@ def test_valid_token_yields_principal(rsa_keys, verifier):
     assert principal.role == "CLIENTE"
 
 
-def test_expired_token_is_rejected(rsa_keys, verifier):
-    private_pem, _ = rsa_keys
+def test_expired_token_is_rejected(ec_keys, verifier):
+    private_pem, _ = ec_keys
     past = dt.datetime.now(tz=dt.timezone.utc) - dt.timedelta(hours=2)
     token = jwt.encode(
-        make_claims(iat=past, exp=past + dt.timedelta(minutes=1)), private_pem, algorithm="RS256"
+        make_claims(iat=past, exp=past + dt.timedelta(minutes=1)), private_pem, algorithm="ES256"
     )
 
     with pytest.raises(UnauthorizedError):
         verifier.verify(token)
 
 
-def test_wrong_audience_is_rejected(rsa_keys, verifier):
-    private_pem, _ = rsa_keys
-    token = jwt.encode(make_claims(aud="otra-api"), private_pem, algorithm="RS256")
+def test_wrong_audience_is_rejected(ec_keys, verifier):
+    private_pem, _ = ec_keys
+    token = jwt.encode(make_claims(aud="otra-api"), private_pem, algorithm="ES256")
 
     with pytest.raises(UnauthorizedError):
         verifier.verify(token)
@@ -51,11 +51,11 @@ def test_symmetric_algorithm_is_rejected_by_algorithm_allowlist(verifier):
         verifier.verify(forged)
 
 
-def test_token_without_role_claim_is_rejected(rsa_keys, verifier):
-    private_pem, _ = rsa_keys
+def test_token_without_role_claim_is_rejected(ec_keys, verifier):
+    private_pem, _ = ec_keys
     claims = make_claims()
     del claims["rol"]
-    token = jwt.encode(claims, private_pem, algorithm="RS256")
+    token = jwt.encode(claims, private_pem, algorithm="ES256")
 
     with pytest.raises(UnauthorizedError):
         verifier.verify(token)

@@ -9,7 +9,7 @@ import jwt
 
 from eventpass_common.errors import UnauthorizedError
 
-ALLOWED_ALGORITHM = "RS256"
+ALLOWED_ALGORITHM = "ES256"
 _REQUIRED_CLAIMS = ["exp", "iat", "sub", "iss", "aud"]
 
 

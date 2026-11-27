@@ -54,7 +54,8 @@ def _identity_pk() -> sa.Column:
 
 
 def upgrade() -> None:
-    op.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
+    # El esquema lo crea bootstrap.sql (administrador). CREATE SCHEMA IF NOT EXISTS exige
+    # CREATE sobre la base de datos, que el rol de migración no debe tener.
 
     # Usuarios
     op.create_table(

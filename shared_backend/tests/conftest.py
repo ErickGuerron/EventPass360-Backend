@@ -2,15 +2,16 @@ import datetime as dt
 
 import pytest
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric import ec
 
 ISSUER = "eventpass-usuarios"
 AUDIENCE = "eventpass-api"
 
 
 @pytest.fixture(scope="session")
-def rsa_keys():
-    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+def ec_keys():
+    """Par ECDSA P-256 para ES256, el único algoritmo aceptado por los verificadores."""
+    private_key = ec.generate_private_key(ec.SECP256R1())
     private_pem = private_key.private_bytes(
         serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,

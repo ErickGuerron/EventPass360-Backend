@@ -6,11 +6,16 @@ No llama a create_all ni se ejecuta desde los servicios; solo lo invoca el coman
 from __future__ import annotations
 
 import os
+import sys
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import create_engine, pool, text
 from sqlalchemy.engine import Connection
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from local_env import load_local_env  # noqa: E402
 
 APP_SCHEMA = "eventpass"
 MIGRATION_URL_ENV = "MIGRATION_DATABASE_URL"
@@ -20,6 +25,8 @@ _REQUIRED_DRIVER_PREFIX = "postgresql+psycopg://"
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+load_local_env()
 
 
 def load_target_metadata():
@@ -33,6 +40,11 @@ def load_target_metadata():
 
 def get_migration_url() -> str:
     url = os.environ.get(MIGRATION_URL_ENV, "").strip()
+    if not url:
+        raise RuntimeError(
+            f"{MIGRATION_URL_ENV} no está definida en la sesión actual. "
+            'En PowerShell use: $env:MIGRATION_DATABASE_URL = "postgresql+psycopg://..."'
+        )
     if not url.startswith(_REQUIRED_DRIVER_PREFIX):
         raise RuntimeError(f"{MIGRATION_URL_ENV} debe usar el driver postgresql+psycopg://")
     return url

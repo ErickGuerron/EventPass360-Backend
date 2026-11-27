@@ -14,7 +14,7 @@ Actualizar este archivo cuando se cree o cambie una API compartida (RNF-25).
 | `flask_app.py` | `SETTINGS_KEY`, `MAX_CONTENT_LENGTH_BYTES` | Constantes de configuración de aplicación (1 MiB por defecto). | — |
 | `structured_logging.py` | `configure_logging(service, level)`, `JsonFormatter` | Logs JSON en una línea, idempotentes. | ninguna |
 | `serving.py` | `serve(app)` | Arranque con Waitress (Windows y Linux), sin recargador. | Waitress, `flask_app` |
-| `auth.py` | `JwtVerifier(public_key_pem, issuer, audience)`, `Principal`, `extract_bearer_token(header)` | Verificación de JWT con algoritmo fijado RS256, emisor, audiencia y claims obligatorios. No emite tokens. | PyJWT, `errors` |
+| `auth.py` | `JwtVerifier(public_key_pem, issuer, audience)`, `Principal`, `extract_bearer_token(header)` | Verificación de JWT con algoritmo fijado ES256 (ECDSA P-256), emisor, audiencia y claims obligatorios. No emite tokens. | PyJWT, `errors` |
 | `db.py` | `create_database_engine(settings, url)`, `database_readiness(settings)`, `ReadinessCheck` | Engine SQLAlchemy con pool limitado, timeouts y `application_name`; comprobación de readiness que falla de forma controlada. | SQLAlchemy, `config` |
 | `http_client.py` | `HttpTransport(base_url, default_headers, timeout, client)`, `TransportResponse` | Cliente genérico entre servicios. Traduce errores a `ApiError`; reintenta una sola vez solo si `retry_safe=True`. | httpx, `errors` |
 | `pagination.py` | `parse_page_request(page, page_size)`, `PageRequest`, `Page[T]` | Paginación con límites (máximo 100) y `has_next`. | `errors` |
