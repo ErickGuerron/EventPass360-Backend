@@ -1,0 +1,34 @@
+# Entornos virtuales y artefactos de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secretos y configuración local (solo se versiona la plantilla)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs y estado local de procesos (el supervisor escribe aquí)
+logs/
+*.log
+*.pid
+run/
+
+# Restos de herramientas de edición y sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,3 @@
+# Dependencias de runtime del API Gateway. Instalar desde esta carpeta.
+-c ../constraints.txt
+-e ../shared_backend

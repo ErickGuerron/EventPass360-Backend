@@ -1,0 +1,45 @@
+"""Pruebas de arranque: liveness, readiness controlada, correlación y errores uniformes."""
+
+from eventpass_common.config import load_service_settings
+from src.bootstrap import DEFAULT_PORT, SERVICE_NAME, create_app
+
+
+def build_client():
+    settings = load_service_settings(SERVICE_NAME, DEFAULT_PORT, env={})
+    return create_app(settings).test_client()
+
+
+def test_live_reports_process_alive():
+    response = build_client().get("/health/live")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok", "service": SERVICE_NAME}
+
+
+def test_ready_fails_closed_without_database_configured():
+    response = build_client().get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.get_json()["checks"] == {"database": False}
+
+
+def test_valid_request_id_is_echoed():
+    response = build_client().get("/health/live", headers={"X-Request-ID": "abc-123"})
+
+    assert response.headers["X-Request-ID"] == "abc-123"
+
+
+def test_invalid_request_id_is_replaced_to_prevent_log_injection():
+    response = build_client().get("/health/live", headers={"X-Request-ID": "bad id <x>"})
+
+    assert response.headers["X-Request-ID"] != "bad id <x>"
+    assert len(response.headers["X-Request-ID"]) == 32
+
+
+def test_unknown_route_returns_uniform_error_body():
+    response = build_client().get("/no-existe")
+
+    assert response.status_code == 404
+    body = response.get_json()
+    assert body["code"] == "NOT_FOUND"
+    assert set(body) == {"code", "message", "request_id"}

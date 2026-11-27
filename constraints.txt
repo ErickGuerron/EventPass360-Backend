@@ -1,0 +1,35 @@
+# Versiones fijadas y probadas del monorepo EventPass 360 (RNF-16).
+# Regenerar desde un entorno limpio y revisar cambios de seguridad antes de actualizar.
+alembic==1.20.1
+anyio==4.16.0
+blinker==1.9.0
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+cryptography==50.0.2
+exceptiongroup==1.3.2
+Flask==3.1.3
+greenlet==3.5.6
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+iniconfig==2.3.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+Mako==1.4.3
+MarkupSafe==3.0.4
+packaging==26.4
+pluggy==1.7.0
+psycopg-binary==3.3.9
+psycopg==3.3.9
+pycparser==3.11
+Pygments==2.21.0
+PyJWT==2.15.1
+pytest==9.2.0
+ruff==0.17.6
+SQLAlchemy==2.0.58
+tomli==2.5.0
+typing_extensions==4.16.0
+waitress==3.0.2
+Werkzeug==3.1.9

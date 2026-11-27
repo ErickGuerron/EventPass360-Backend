@@ -1,0 +1,7 @@
+# Configuración de Ruff del repositorio backend (AG-09).
+line-length = 100
+target-version = "py310"
+extend-exclude = [".venv", "build"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "W"]

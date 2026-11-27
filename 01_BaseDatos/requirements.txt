@@ -1,0 +1,5 @@
+# Dependencias de migración. Instalar desde esta carpeta.
+-c ../constraints.txt
+alembic
+sqlalchemy
+psycopg[binary]
