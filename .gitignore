@@ -27,6 +27,9 @@ logs/
 *.pid
 run/
 
+# Estado del orquestador: PID, puerto y token del canal de control, locks y logs
+.orchestrator/
+
 # Restos de herramientas de edición y sistema
 .DS_Store
 Thumbs.db
