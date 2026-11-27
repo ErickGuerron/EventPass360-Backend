@@ -2,6 +2,7 @@
 
 from eventpass_common.config import load_service_settings
 from src.bootstrap import DEFAULT_PORT, SERVICE_NAME, create_app
+from src.settings import UpstreamSettings
 
 
 def build_client():
@@ -34,6 +35,18 @@ def test_invalid_request_id_is_replaced_to_prevent_log_injection():
 
     assert response.headers["X-Request-ID"] != "bad id <x>"
     assert len(response.headers["X-Request-ID"]) == 32
+
+
+def test_health_preserved_after_composing_cotizacion_route():
+    # PRESERVE: el registro del caso de cotización no altera liveness ni la ruta ya existente.
+    settings = load_service_settings(SERVICE_NAME, DEFAULT_PORT, env={})
+    client = create_app(settings, upstreams=UpstreamSettings("http://a", "http://b", None))
+
+    live = client.test_client().get("/health/live")
+    unauthenticated = client.test_client().post("/api/compras/cotizar", json={})
+
+    assert live.get_json() == {"status": "ok", "service": SERVICE_NAME}
+    assert unauthenticated.status_code == 401
 
 
 def test_unknown_route_returns_uniform_error_body():
