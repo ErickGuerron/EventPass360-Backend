@@ -35,7 +35,14 @@ def _upgrade_sql(config: Config) -> str:
 def test_historial_tiene_un_unico_head(alembic_config: Config) -> None:
     heads = ScriptDirectory.from_config(alembic_config).get_heads()
 
-    assert heads == ["0001_initial_schema"]
+    assert heads == ["0002_fix_promociones_exclusion"]
+
+
+def test_correccion_0002_reemplaza_la_exclusion_de_promociones(alembic_config: Config) -> None:
+    sql = _upgrade_sql(alembic_config)
+
+    assert "DROP CONSTRAINT IF EXISTS ex_promociones_rangos_activos_sin_solape" in sql
+    assert "int8range(cantidad_min::bigint, cantidad_max::bigint + 1, '[)')" in sql
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,4 @@
-﻿-- Snapshot SQL derivado del head Alembic 0001_initial_schema (no es una segunda fuente de verdad).
+﻿-- Snapshot SQL derivado del head Alembic 0002_fix_promociones_exclusion (no es una segunda fuente de verdad).
 -- Generado con: python -m alembic -c 01_BaseDatos/alembic.ini upgrade base:head --sql
 -- Requiere bootstrap.sql previo (esquema eventpass y roles). No contiene datos ni secretos.
 
@@ -175,6 +175,18 @@ CREATE TABLE eventpass.facturas (
 CREATE INDEX ix_facturas_usuario_id ON eventpass.facturas (usuario_id);
 
 INSERT INTO eventpass.alembic_version (version_num) VALUES ('0001_initial_schema') RETURNING eventpass.alembic_version.version_num;
+
+
+ALTER TABLE eventpass.promociones DROP CONSTRAINT IF EXISTS ex_promociones_rangos_activos_sin_solape;
+
+ALTER TABLE eventpass.promociones
+        ADD CONSTRAINT ex_promociones_rangos_activos_sin_solape
+        EXCLUDE USING gist (
+            int8range(cantidad_min::bigint, cantidad_max::bigint + 1, '[)') WITH &&
+        )
+        WHERE (estado = 'ACTIVO');
+
+UPDATE eventpass.alembic_version SET version_num='0002_fix_promociones_exclusion' WHERE eventpass.alembic_version.version_num = '0001_initial_schema';
 
 COMMIT;
 

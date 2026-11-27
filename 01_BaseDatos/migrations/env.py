@@ -84,9 +84,11 @@ def run_migrations_online() -> None:
     engine = create_engine(get_migration_url(), poolclass=pool.NullPool)
     try:
         with engine.connect() as connection:
-            _acquire_migration_lock(connection)
             _configure_context(connection, is_offline=False)
+            # El bloqueo va dentro de begin_transaction: si se ejecuta antes, SQLAlchemy abre
+            # una transacción implícita que Alembic no confirma y las migraciones se revierten.
             with context.begin_transaction():
+                _acquire_migration_lock(connection)
                 context.run_migrations()
     finally:
         engine.dispose()
