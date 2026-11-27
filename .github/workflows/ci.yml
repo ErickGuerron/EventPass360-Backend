@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ruff fijado en constraints.txt
+        run: python -m pip install -c constraints.txt ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  unit:
+    name: Unitarias (${{ matrix.modulo }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        modulo:
+          - shared_backend
+          - gateway
+          - 02_API_Compras
+          - 03_API_Usuarios
+          - 04_API_Eventos
+          - 05_API_Promociones
+          - 06_API_Facturacion
+          - 01_BaseDatos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias del módulo
+        # Las rutas ../ de los requirements son relativas al cwd: instalar desde la carpeta.
+        working-directory: ${{ matrix.modulo }}
+        run: |
+          python -m pip install --upgrade pip
+          case "${{ matrix.modulo }}" in
+            shared_backend) python -m pip install -c ../constraints.txt -e . pytest ;;
+            01_BaseDatos) python -m pip install -c ../constraints.txt -r requirements.txt pytest ;;
+            *) python -m pip install -c ../constraints.txt -r requirements-dev.txt ;;
+          esac
+      - name: Pruebas unitarias (sin base de datos)
+        working-directory: ${{ matrix.modulo }}
+        run: python -m pytest -q -m "not integration"
+
+  integration:
+    name: Integración PostgreSQL y E2E
+    runs-on: ubuntu-latest
+    needs: [lint, unit]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci-superuser-only
+          POSTGRES_DB: eventpass_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eventpass_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Base desechable del servicio de CI. No es Supabase ni contiene datos reales.
+      TEST_DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias de todos los módulos
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e shared_backend -r 01_BaseDatos/requirements.txt pytest
+          for modulo in 02_API_Compras 03_API_Usuarios 04_API_Eventos 05_API_Promociones 06_API_Facturacion; do
+            (cd "$modulo" && python -m pip install -c ../constraints.txt -r requirements-dev.txt)
+          done
+      - name: "Preparar base (verifica antes de crear roles, esquema, migración y grants)"
+        run: |
+          printf 'TEST_ADMIN_PASSWORD=ci-superuser-only\n' > 01_BaseDatos/.env.test
+          python 01_BaseDatos/scripts/test_db.py prepare
+      - name: Pruebas de integración con el rol de cada servicio
+        run: |
+          for par in "usuarios 03_API_Usuarios" "eventos 04_API_Eventos" \
+                     "promociones 05_API_Promociones" "facturacion 06_API_Facturacion"; do
+            set -- $par
+            eval "$(python 01_BaseDatos/scripts/test_db.py env "$1" --format sh)"
+            (cd "$2" && python -m pytest -q tests/integration)
+          done
+      - name: Prueba E2E de la cotización (Compras, Eventos y Promociones reales)
+        run: |
+          eval "$(python 01_BaseDatos/scripts/test_db.py env promociones --format sh)"
+          python scripts/e2e_cotizacion.py
+      - name: Limpiar credenciales locales
+        if: always()
+        run: rm -f 01_BaseDatos/.env.test

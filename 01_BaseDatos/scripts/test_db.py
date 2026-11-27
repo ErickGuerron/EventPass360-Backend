@@ -229,7 +229,7 @@ def prepare() -> None:
         _verify(conn)
 
 
-def env_line(service: str) -> None:
+def env_line(service: str, output_format: str = "powershell") -> None:
     if service not in SERVICE_ROLES:
         raise SystemExit(f"Servicio desconocido: {service}. Use: {', '.join(SERVICE_ROLES)}")
     env = _read_env()
@@ -239,8 +239,12 @@ def env_line(service: str) -> None:
     url = _service_url(SERVICE_ROLES[service], password)
     admin_password = env[f"PASSWORD_{SERVICE_ROLES['migrator'].upper()}"]
     admin_url = _service_url(SERVICE_ROLES["migrator"], admin_password)
-    print(f'$env:TEST_DATABASE_URL = "{url}"')
-    print(f'$env:TEST_ADMIN_DATABASE_URL = "{admin_url}"')
+    pairs = (("TEST_DATABASE_URL", url), ("TEST_ADMIN_DATABASE_URL", admin_url))
+    for name, value in pairs:
+        if output_format == "sh":
+            print(f'export {name}="{value}"')
+        else:
+            print(f'$env:{name} = "{value}"')
 
 
 def down() -> None:
@@ -261,6 +265,9 @@ def main() -> None:
     commands.add_parser("prepare", help="Prepara roles, esquema, migraciones y semillas.")
     env_parser = commands.add_parser("env", help="Imprime TEST_DATABASE_URL para un servicio.")
     env_parser.add_argument("service", choices=list(SERVICE_ROLES))
+    env_parser.add_argument(
+        "--format", choices=["powershell", "sh"], default="powershell", dest="output_format"
+    )
     commands.add_parser("down", help="Elimina el contenedor y las credenciales locales.")
     args = parser.parse_args()
 
@@ -269,7 +276,7 @@ def main() -> None:
     elif args.command == "prepare":
         prepare()
     elif args.command == "env":
-        env_line(args.service)
+        env_line(args.service, args.output_format)
     else:
         down()
 
